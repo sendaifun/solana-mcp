@@ -7,14 +7,14 @@
   <span style="color:#222;font-weight:600;">Check on Phala</span>
 </a>
 
-A Model Context Protocol (MCP) server that provides onchain tools for Claude AI, allowing it to interact with the Solana blockchain through a standardized interface. This implementation is based on the Solana Agent Kit and enables AI agents to perform blockchain operations seamlessly.
+A Model Context Protocol (MCP) server that provides onchain tools for AI clients such as OpenAI Codex and Claude Desktop, allowing them to interact with the Solana blockchain through a standardized interface. This implementation is based on the Solana Agent Kit and enables AI agents to perform blockchain operations seamlessly.
 
 
 
 
 ## Overview
 
-This MCP server extends Claude's capabilities by providing tools to:
+This MCP server extends AI client capabilities by providing tools to:
 
 * Interact with Solana blockchain
 * Execute transactions
@@ -27,8 +27,8 @@ The server implements the Model Context Protocol specification to standardize bl
 
 * Node.js (v16 or higher)
 * pnpm (recommended), npm, or yarn
-* Solana wallet with private key
-* Solana RPC URL (mainnet, testnet, or devnet)
+* Dedicated Solana wallet with private key
+* Solana RPC URL (devnet, testnet, or mainnet)
 
 ## Installation
 
@@ -87,6 +87,54 @@ SOLANA_PRIVATE_KEY=your_private_key_here
 RPC_URL=your_solana_rpc_url_here
 OPENAI_API_KEY=your_openai_api_key # OPTIONAL
 ```
+
+### Integration with OpenAI Codex
+
+Codex can run this package as a stdio MCP server with `npx`. Use a dedicated wallet and start with a devnet or testnet RPC URL before enabling mainnet access.
+
+#### Option 1: Configure with the Codex CLI
+
+```bash
+codex mcp add solana-mcp \
+  --env RPC_URL=your_solana_rpc_url_here \
+  --env SOLANA_PRIVATE_KEY=your_private_key_here \
+  -- npx -y solana-mcp
+```
+
+If you need the optional OpenAI API key for Solana Agent Kit features, include it as another environment variable:
+
+```bash
+codex mcp add solana-mcp \
+  --env RPC_URL=your_solana_rpc_url_here \
+  --env SOLANA_PRIVATE_KEY=your_private_key_here \
+  --env OPENAI_API_KEY=your_openai_api_key \
+  -- npx -y solana-mcp
+```
+
+Verify that Codex saved the server:
+
+```bash
+codex mcp list
+```
+
+Then start or restart Codex in your project and use `/mcp` to confirm that `solana-mcp` is connected.
+
+#### Option 2: Configure `~/.codex/config.toml`
+
+You can also edit your personal Codex config directly. Keep wallet credentials in your local `~/.codex/config.toml` and do not commit them to a repository.
+
+```toml
+[mcp_servers.solana-mcp]
+command = "npx"
+args = ["-y", "solana-mcp"]
+
+[mcp_servers.solana-mcp.env]
+RPC_URL = "your_solana_rpc_url_here"
+SOLANA_PRIVATE_KEY = "your_private_key_here"
+OPENAI_API_KEY = "your_openai_api_key" # OPTIONAL
+```
+
+After saving the file, restart Codex or open a new Codex session. Run `codex mcp list` from a terminal and use `/mcp` inside Codex to verify the server is available.
 
 ### Integration with Claude Desktop
 
@@ -171,9 +219,9 @@ The MCP server provides the following Solana blockchain tools:
 
 * Keep your private key secure and never share it
 * Use environment variables for sensitive information
-* Consider using a dedicated wallet for AI agent operations
+* Use a dedicated wallet for AI agent operations; do not reuse a production wallet
 * Regularly monitor and audit AI agent activities
-* Test operations on devnet/testnet before mainnet
+* Test operations on devnet/testnet before mainnet and confirm the RPC URL before sending transactions
 
 ## Troubleshooting
 
@@ -182,7 +230,7 @@ If you encounter issues:
 1. Verify your Solana private key is correct
 2. Check your RPC URL is accessible
 3. Ensure you're on the intended network (mainnet, testnet, or devnet)
-4. Check Claude Desktop logs for error messages
+4. Check your MCP client's logs or status view for error messages
 5. Verify the build was successful
 
 ## Dependencies

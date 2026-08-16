@@ -2,7 +2,6 @@
 
 import { SolanaAgentKit, KeypairWallet, type Action } from "solana-agent-kit";
 import { startMcpServer, createMcpServer } from "@solana-agent-kit/adapter-mcp";
-import GodModePlugin from "@solana-agent-kit/plugin-god-mode";
 import * as dotenv from "dotenv";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
@@ -99,8 +98,7 @@ async function main() {
       process.env.RPC_URL as string
     );
 
-    const agent = new SolanaAgentKit(keypairWallet, keypairWallet.rpcUrl, {})
-      .use(GodModePlugin);
+    const agent = new SolanaAgentKit(keypairWallet, keypairWallet.rpcUrl, {});
 
     const mcp_actions: Record<string, Action> = {};
 

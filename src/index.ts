@@ -1,8 +1,12 @@
-// #!/usr/bin/env node
+#!/usr/bin/env node
 
 import { SolanaAgentKit, KeypairWallet, type Action } from "solana-agent-kit";
 import { startMcpServer, createMcpServer } from "@solana-agent-kit/adapter-mcp";
-import GodModePlugin from "@solana-agent-kit/plugin-god-mode";
+import TokenPlugin from "@solana-agent-kit/plugin-token";
+import DefiPlugin from "@solana-agent-kit/plugin-defi";
+import NftPlugin from "@solana-agent-kit/plugin-nft";
+import BlinksPlugin from "@solana-agent-kit/plugin-blinks";
+import MiscPlugin from "@solana-agent-kit/plugin-misc";
 import * as dotenv from "dotenv";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
@@ -84,13 +88,33 @@ async function startMcpServerWithSse(
   return app;
 }
 
+function decodeBase58(keyStr: string): Uint8Array {
+  if (typeof (bs58 as any).decode === "function") {
+    return (bs58 as any).decode(keyStr);
+  }
+  if (typeof (bs58 as any).default?.decode === "function") {
+    return (bs58 as any).default.decode(keyStr);
+  }
+  throw new Error("Unable to resolve bs58 decode function");
+}
+
+function resolvePlugin(plugin: any) {
+  if (plugin && typeof plugin.initialize === "function") {
+    return plugin;
+  }
+  if (plugin && plugin.default && typeof plugin.default.initialize === "function") {
+    return plugin.default;
+  }
+  return plugin?.default || plugin;
+}
+
 async function main() {
   try {
     // Validate environment before proceeding
     validateEnvironment();
 
     // Initialize the agent with error handling
-    const decodedPrivateKey = bs58.decode(
+    const decodedPrivateKey = decodeBase58(
       process.env.SOLANA_PRIVATE_KEY as string
     );
     const keypair = Keypair.fromSecretKey(decodedPrivateKey);
@@ -100,7 +124,11 @@ async function main() {
     );
 
     const agent = new SolanaAgentKit(keypairWallet, keypairWallet.rpcUrl, {})
-      .use(GodModePlugin);
+      .use(resolvePlugin(TokenPlugin))
+      .use(resolvePlugin(DefiPlugin))
+      .use(resolvePlugin(NftPlugin))
+      .use(resolvePlugin(BlinksPlugin))
+      .use(resolvePlugin(MiscPlugin));
 
     const mcp_actions: Record<string, Action> = {};
 

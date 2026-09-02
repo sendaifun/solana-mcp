@@ -125,7 +125,7 @@ To add this MCP server to Claude Desktop, follow these steps:
      "mcpServers": {
        "solana-mcp": {
          "command": "node",
-         "args": ["/path/to/solana-mcp/build/index.js"],
+         "args": ["/path/to/solana-mcp/dist/index.cjs"],
          "env": {
            "RPC_URL": "your_solana_rpc_url_here",
            "SOLANA_PRIVATE_KEY": "your_private_key_here",

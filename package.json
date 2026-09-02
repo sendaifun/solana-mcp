@@ -2,18 +2,19 @@
   "name": "solana-mcp",
   "version": "1.0.0",
   "description": "A Model Context Protocol server for interacting with the Solana blockchain, powered by the Solana Agent Kit (https://github.com/sendaifun/solana-agent-kit)",
-  "main": "build/index.js",
+  "main": "dist/index.cjs",
   "type": "module",
   "bin": {
-    "solana-mcp": "./build/index.js"
+    "solana-mcp": "./dist/index.cjs"
   },
   "scripts": {
-    "build": "tsc",
-    "start": "node build/index.js",
-    "dev": "tsx watch src/index.ts"
+    "build": "tsup src/index.ts --format esm,cjs --clean",
+    "start": "node dist/index.cjs",
+    "dev": "tsx watch src/index.ts",
+    "test": "python3 tests/validate.py"
   },
   "files": [
-    "build"
+    "dist"
   ],
   "repository": {
     "type": "git",
@@ -28,20 +29,26 @@
   "author": "sendaifun",
   "license": "MIT",
   "dependencies": {
+    "@coral-xyz/anchor": "^0.30.1",
     "@modelcontextprotocol/sdk": "^1.11.4",
-    "@solana-agent-kit/adapter-mcp": "^2.0.4",
-    "@solana-agent-kit/plugin-god-mode": "^0.0.1",
+    "@solana-agent-kit/adapter-mcp": "^2.0.7",
+    "@solana-agent-kit/plugin-blinks": "^2.0.5",
+    "@solana-agent-kit/plugin-defi": "^2.0.8",
+    "@solana-agent-kit/plugin-misc": "^2.0.6",
+    "@solana-agent-kit/plugin-nft": "^2.0.7",
+    "@solana-agent-kit/plugin-token": "^2.0.9",
     "@solana/web3.js": "^1.98.2",
     "bs58": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
-    "solana-agent-kit": "2.0.4"
+    "solana-agent-kit": "^2.0.10"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.1",
     "@types/node": "^22.13.4",
+    "tsup": "^8.5.1",
     "tsx": "^4.19.4",
     "typescript": "^5.7.3"
   },
